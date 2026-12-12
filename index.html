@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="تمـاس - احجز الملاعب وتابع الأوقات المتاحة وأدر الحجوزات.">
+  <meta name="theme-color" content="#15191B">
+  <title>تمـاس - حجز وإدارة الملاعب</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/main.css">
+
+</head>
+
+<body data-page="home">
+  <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+  <header class="site-header" id="site-header">
+    <noscript>
+      <a href="index.html">الرئيسية</a>
+      <a href="team.html">فريق العمل</a>
+      <a href="login.html">دخول الإدارة</a>
+      <a href="admin.html">لوحة التحكم</a>
+    </noscript>
+  </header>
+
+  <main id="main" class="container main-content">
+    <section class="hero-box">
+      <div>
+        <span class="hero-tag">حجز الملاعب بسهولة</span>
+        <h2 class="hero-title">
+          <span>احجز </span>
+          <span>ملعب كرة القدم</span>
+          <span> في ثوانٍ</span>
+        </h2>
+        <p class="hero-desc">
+          تابع جداول الملاعب والأوقات المتاحة ونظّم مباريات الفرق من خلال منصة واحدة سريعة وواضحة.
+        </p>
+        <div class="hero-cta-group">
+          <a href="login.html" class="btn btn-primary btn-lg">الدخول إلى لوحة الإدارة</a>
+          <a href="team.html" class="btn btn-outline btn-lg">تعرّف على فريق العمل</a>
+        </div>
+      </div>
+
+      <aside class="hero-pitch-box">
+        <h3 class="hero-pitch-title">ملخص الملاعب</h3>
+        <ul class="hero-metric-list">
+          <li class="hero-metric-item">
+            <span>إجمالي الملاعب</span>
+            <strong id="home-total-courts">0</strong>
+          </li>
+          <li class="hero-metric-item">
+            <span>الملاعب المتاحة</span>
+            <strong id="home-active-courts">0</strong>
+          </li>
+          <li class="hero-metric-item">
+            <span>إجمالي الحجوزات</span>
+            <strong id="home-total-bookings">0</strong>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <section aria-labelledby="courts-showcase-heading">
+      <div class="section-head">
+        <h2 id="courts-showcase-heading">ملاعب كرة القدم</h2>
+      </div>
+      <div class="availability-date form-group">
+        <label for="availability-date">اختر التاريخ لعرض الأوقات المتاحة</label>
+        <input type="date" id="availability-date">
+        <p id="availability-day-name" class="day-name" aria-live="polite"></p>
+      </div>
+      <div class="courts-grid" id="home-courts-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <bdi data-current-year>2026</bdi> تمـاس</span>
+      <span class="footer-copy">جميع الحقوق محفوظة لتمـاس</span>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

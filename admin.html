@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="لوحة إدارة الملاعب والحجوزات.">
+  <meta name="theme-color" content="#15191B">
+  <title>لوحة الإدارة — تمـاس</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body data-page="admin">
+  <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+  <header class="site-header" id="site-header"></header>
+
+  <main id="main" class="container main-content">
+    <section id="booking-stats" class="stats-grid" aria-label="ملخص الحجوزات">
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="statTotalBookings">إجمالي الحجوزات</span>
+        <strong class="stat-value" id="stat-total">0</strong>
+        <small id="stat-total-caption" class="stat-caption"></small>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="statConfirmed">الحجوزات المؤكدة</span>
+        <strong class="stat-value" id="stat-confirmed">0</strong>
+        <small id="stat-confirmed-caption" class="stat-caption"></small>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="statPending">قيد الانتظار</span>
+        <strong class="stat-value" id="stat-pending">0</strong>
+        <small id="stat-pending-caption" class="stat-caption"></small>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="statRevenue">الإيرادات (جنيه)</span>
+        <strong class="stat-value" id="stat-revenue">0</strong>
+        <small id="stat-revenue-caption" class="stat-caption"></small>
+      </div>
+    </section>
+
+    <section id="court-stats" class="stats-grid hidden" aria-label="ملخص الملاعب">
+      <div class="stat-card">
+        <span class="stat-label">إجمالي الملاعب</span>
+        <strong class="stat-value" id="stat-court-total">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">متاحة</span>
+        <strong class="stat-value" id="stat-court-active">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">قيد الصيانة</span>
+        <strong class="stat-value" id="stat-court-maintenance">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">متوسط سعر الساعة</span>
+        <strong class="stat-value" id="stat-court-average">0</strong>
+      </div>
+    </section>
+
+    <div class="admin-tabs" role="tablist">
+      <button type="button" id="tab-btn-bookings" class="tab-btn active" role="tab"
+        aria-selected="true" aria-controls="section-bookings" data-i18n="tabBookings">إدارة الحجوزات</button>
+      <button type="button" id="tab-btn-courts" class="tab-btn" role="tab"
+        aria-selected="false" aria-controls="section-courts" data-i18n="tabCourts">إدارة الملاعب</button>
+    </div>
+
+    <!-- إدارة الحجوزات -->
+    <div id="section-bookings" role="tabpanel" aria-labelledby="tab-btn-bookings">
+      <section class="panel list-panel" aria-labelledby="list-heading">
+        <div class="panel-header">
+          <h2 id="list-heading" data-i18n="scheduleHeading">جدول الحجوزات</h2>
+          <div class="list-header-actions">
+            <span class="record-count" id="filtered-count">لا سجلات</span>
+            <button type="button" id="btn-new-booking" class="btn btn-primary"
+              data-i18n="btnNewBooking">حجز جديد</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-field field search-group">
+            <label for="search-input" data-i18n="lblSearch">بحث</label>
+            <input type="search" id="search-input" data-i18n-ph="phSearch" placeholder="ابحث برقم الحجز أو العميل أو الهاتف أو الملاحظات">
+          </div>
+
+          <div class="filter-field field">
+            <label for="filter-court" data-i18n="lblFilterCourt">الملعب</label>
+            <select id="filter-court"></select>
+          </div>
+
+          <div class="filter-field field">
+            <label for="filter-status" data-i18n="lblFilterStatus">الحالة</label>
+            <select id="filter-status">
+              <option value="ALL" data-i18n="optAllStatuses">كل الحالات</option>
+              <option value="Confirmed" data-i18n="statusConfirmed">مؤكد</option>
+              <option value="Pending" data-i18n="statusPending">قيد الانتظار</option>
+              <option value="Cancelled" data-i18n="statusCancelled">ملغي</option>
+              <option value="NoShow" data-i18n="statusNoShow">لم يحضر</option>
+            </select>
+          </div>
+
+          <div class="filter-field field filter-date-field">
+            <label for="filter-date" data-i18n="lblFilterDate">التاريخ</label>
+            <input type="date" id="filter-date">
+            <span id="filter-date-echo" class="date-echo" aria-live="polite"></span>
+          </div>
+
+          <div class="filter-field filter-reset-wrap">
+            <span class="filter-label-spacer" aria-hidden="true"></span>
+            <button type="button" id="btn-reset-filters" class="btn btn-secondary" data-i18n="btnClearFilters">مسح الفلاتر</button>
+          </div>
+        </div>
+
+        <div class="booking-date-chips" role="group" aria-label="تصفية الحجوزات حسب التاريخ">
+          <button type="button" class="date-chip" data-date-chip="today">اليوم</button>
+          <button type="button" class="date-chip" data-date-chip="tomorrow">غدًا</button>
+          <button type="button" class="date-chip" data-date-chip="week">هذا الأسبوع</button>
+          <button type="button" class="date-chip active" data-date-chip="all" aria-pressed="true">الكل</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="bookings-table">
+            <thead>
+              <tr>
+                <th data-i18n="thId">الكود</th>
+                <th data-i18n="thCustomer">العميل / الهاتف</th>
+                <th data-i18n="thCourt">الملعب</th>
+                <th data-i18n="thDateTime">التاريخ والوقت</th>
+                <th data-i18n="thPrice">السعر</th>
+                <th data-i18n="thStatus">الحالة</th>
+                <th data-i18n="thActions">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <strong data-i18n="emptyBookingsTitle">لا توجد حجوزات هنا</strong>
+          <p data-i18n="emptyBookingsHint">أضف حجزًا جديدًا أو غيّر عوامل التصفية.</p>
+          <button type="button" id="btn-empty-reset" class="btn btn-secondary"
+            data-i18n="emptyResetFilters">إعادة ضبط عوامل التصفية</button>
+        </div>
+      </section>
+
+    </div>
+
+    <dialog id="booking-dialog" class="booking-dialog" aria-labelledby="form-heading">
+      <div class="booking-dialog-header">
+        <div class="booking-dialog-title">
+          <h2 id="form-heading" data-i18n="formAddBooking">إضافة حجز جديد</h2>
+          <span class="badge" id="form-mode-badge" data-i18n="badgeNew">جديد</span>
+        </div>
+        <button type="button" id="btn-close-booking" class="btn btn-secondary btn-close-booking"
+          aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="booking-form" novalidate>
+        <input type="hidden" id="booking-id">
+        <div class="booking-dialog-body">
+          <div id="alert-box" class="alert-box hidden" role="alert"></div>
+          <div class="booking-fields">
+            <div class="form-group">
+              <label for="customer-name" data-i18n="lblCustomerName">اسم العميل أو الفريق *</label>
+              <input type="text" id="customer-name" required aria-describedby="customer-name-error"
+                data-i18n-ph="phCustomerName" placeholder="مثال: فريق النجوم">
+              <span id="customer-name-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="customer-phone" data-i18n="lblPhone">رقم الهاتف *</label>
+              <input type="tel" id="customer-phone" inputmode="numeric" maxlength="11" required
+                aria-describedby="customer-phone-error" data-i18n-ph="phPhone" placeholder="مثال: 01012345678">
+              <span id="customer-phone-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="court-name" data-i18n="lblCourt">الملعب *</label>
+              <select id="court-name" required aria-describedby="court-name-error"></select>
+              <span id="court-name-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="booking-status" data-i18n="lblStatus">حالة الحجز *</label>
+              <select id="booking-status" required aria-describedby="booking-status-error">
+                <option value="Confirmed" data-i18n="statusConfirmed">مؤكد</option>
+                <option value="Pending" data-i18n="statusPending">قيد الانتظار</option>
+                <option value="Cancelled" data-i18n="statusCancelled">ملغي</option>
+                <option value="NoShow" data-i18n="statusNoShow">لم يحضر</option>
+              </select>
+              <span id="booking-status-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="booking-details-row field-full">
+              <div class="form-group">
+                <label for="booking-date" data-i18n="lblDate">التاريخ *</label>
+                <input type="date" id="booking-date" required aria-describedby="booking-date-error">
+                <span id="booking-date-echo" class="date-echo" aria-live="polite"></span>
+                <span id="booking-date-error" class="field-error" aria-live="polite"></span>
+              </div>
+              <div class="form-group">
+                <label for="duration-hours" data-i18n="lblDuration">المدة *</label>
+                <select id="duration-hours" required aria-describedby="duration-hours-error">
+                  <option value="1">ساعة واحدة</option>
+                  <option value="2">ساعتان</option>
+                  <option value="3">3 ساعات</option>
+                  <option value="4">4 ساعات</option>
+                </select>
+                <span id="duration-hours-error" class="field-error" aria-live="polite"></span>
+              </div>
+              <div class="form-group price-summary-wrap">
+                <span class="price-summary-label" data-i18n="lblPrice">السعر المحسوب</span>
+                <strong id="total-price" class="price-summary" aria-live="polite">200 جنيه</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="availability-group field-full">
+            <p id="booking-day-name" class="date-echo" aria-live="polite"></p>
+            <p id="booking-time-display" class="day-name" aria-live="polite"></p>
+            <input type="hidden" id="start-time" aria-describedby="start-time-error">
+            <span id="start-time-error" class="field-error" aria-live="polite"></span>
+            <div id="booking-free-hours" class="booking-slot-panel" aria-live="polite"></div>
+          </div>
+
+          <div class="form-group field-full booking-notes-field">
+            <label for="booking-notes" data-i18n="lblNotes">ملاحظات</label>
+            <textarea id="booking-notes" data-i18n-ph="phNotes" placeholder="ملاحظات إضافية"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions booking-dialog-footer">
+          <button type="button" id="btn-submit" class="btn btn-primary" data-i18n="btnSaveBooking">حفظ الحجز</button>
+          <button type="button" id="btn-cancel-booking" class="btn btn-secondary">إلغاء</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- إدارة الملاعب -->
+    <div id="section-courts" class="hidden" role="tabpanel" aria-labelledby="tab-btn-courts">
+      <section class="panel list-panel" aria-labelledby="courts-list-heading">
+        <div class="panel-header">
+          <h2 id="courts-list-heading" data-i18n="courtsListHeading">قائمة الملاعب</h2>
+          <div class="list-header-actions">
+            <span class="record-count" id="courts-count">لا سجلات</span>
+            <button type="button" id="btn-new-court" class="btn btn-primary btn-add"
+              data-i18n="btnNewCourt">ملعب جديد</button>
+          </div>
+        </div>
+
+        <div class="filter-bar courts-filter-bar">
+          <div class="filter-field field search-group">
+            <label for="search-court-input" data-i18n="lblSearchCourt">بحث</label>
+            <input type="search" id="search-court-input" data-i18n-ph="phSearchCourt"
+              placeholder="ابحث بالكود أو الاسم أو حجم الملعب أو الأرضية">
+          </div>
+          <div class="filter-field field">
+            <label for="filter-court-status">حالة الملعب</label>
+            <select id="filter-court-status">
+              <option value="ALL">كل الحالات</option>
+              <option value="Active" data-i18n="statusActive">متاح</option>
+              <option value="Maintenance" data-i18n="statusMaintenance">صيانة</option>
+            </select>
+          </div>
+          <div class="filter-field filter-reset-wrap">
+            <span class="filter-label-spacer" aria-hidden="true"></span>
+            <button type="button" id="btn-courts-reset-filters" class="btn btn-secondary"
+              data-i18n="btnClearFilters">مسح الفلاتر</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="bookings-table courts-table">
+            <thead>
+              <tr>
+                <th data-i18n="thCourtId">الكود</th>
+                <th data-i18n="thCourtName">اسم الملعب</th>
+                <th data-i18n="thCourtFormat">حجم الملعب</th>
+                <th data-i18n="thCourtSurface">نوع الأرضية</th>
+                <th data-i18n="thCourtRate">سعر الساعة</th>
+                <th data-i18n="thStatus">الحالة</th>
+                <th data-i18n="thActions">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="courts-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="courts-empty-state" class="empty-state hidden">
+          <strong data-i18n="emptyCourtsTitle">لا توجد ملاعب بعد</strong>
+          <p>أضف ملعبك الأول لبدء تنظيم الحجوزات.</p>
+          <button type="button" id="btn-courts-empty-add" class="btn btn-primary btn-add"
+            data-i18n="btnNewCourt">ملعب جديد</button>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="court-dialog" class="booking-dialog" aria-labelledby="court-form-heading">
+      <div class="booking-dialog-header">
+        <div class="booking-dialog-title">
+          <h2 id="court-form-heading" data-i18n="formAddCourt">إضافة ملعب جديد</h2>
+          <span class="badge" id="court-mode-badge" data-i18n="badgeNew">جديد</span>
+        </div>
+        <button type="button" id="btn-close-court" class="btn btn-secondary btn-close-booking"
+          aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="court-form" novalidate>
+        <input type="hidden" id="edit-court-id">
+        <div class="booking-dialog-body">
+          <div id="court-alert-box" class="alert-box hidden" role="alert"></div>
+          <div class="booking-fields court-fields">
+            <div class="form-group">
+              <label for="input-court-name">اسم الملعب *</label>
+              <input type="text" id="input-court-name" required aria-describedby="input-court-name-error"
+                placeholder="مثال: الملعب الشرقي">
+              <span id="input-court-name-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="input-court-format">حجم الملعب *</label>
+              <select id="input-court-format" required aria-describedby="input-court-format-error">
+                <option value="5v5">خماسي 5×5</option>
+                <option value="6v6" selected>سداسي 6×6</option>
+                <option value="7v7">سباعي 7×7</option>
+                <option value="11v11">11 لاعبًا</option>
+                <option value="Other">أخرى</option>
+              </select>
+              <span id="input-court-format-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="input-court-surface">نوع الأرضية *</label>
+              <select id="input-court-surface" required aria-describedby="input-court-surface-error">
+                <option value="عشب صناعي احترافي">عشب صناعي احترافي</option>
+                <option value="عشب صناعي عادي">عشب صناعي عادي</option>
+                <option value="عشب هجين">عشب هجين</option>
+                <option value="نجيل طبيعي">نجيل طبيعي</option>
+                <option value="Other">أخرى</option>
+              </select>
+              <span id="input-court-surface-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="court-rate">سعر الساعة (جنيه) *</label>
+              <input type="number" id="court-rate" min="1" step="1" inputmode="numeric"
+                required aria-describedby="court-rate-error">
+              <span id="court-rate-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="input-court-status">حالة الملعب</label>
+              <select id="input-court-status" required>
+                <option value="Active" data-i18n="statusActive">متاح</option>
+                <option value="Maintenance" data-i18n="statusMaintenance">صيانة</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions booking-dialog-footer">
+          <button type="button" id="btn-save-court" class="btn btn-primary">حفظ الملعب</button>
+          <button type="button" id="btn-cancel-court" class="btn btn-secondary">إلغاء</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <bdi id="footer-year" data-current-year>2026</bdi> تماس — جميع الحقوق محفوظة</span>
+    </div>
+  </footer>
+
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <h2 data-i18n="confirmAction">تأكيد الإجراء</h2>
+    <p id="confirm-message"></p>
+    <div class="dialog-actions">
+      <button type="button" id="confirm-cancel" class="btn btn-secondary" data-i18n="confirmNo">إلغاء</button>
+      <button type="button" id="confirm-accept" class="btn btn-primary" data-i18n="confirmYes">تأكيد</button>
+    </div>
+  </dialog>
+
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button type="button" id="toast-action" class="btn btn-secondary hidden"></button>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
