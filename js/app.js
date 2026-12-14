@@ -213,6 +213,7 @@
       return parts.join(" ");
     },
 
+    // 
     formatTime: function (value) {
       var date;
       if (/^\d{2}:\d{2}$/.test(value || "")) {
@@ -274,11 +275,11 @@
     },
 
     formatRecordCount: function (count) {
-      if (count === 0) return "لا سجلات";
-      if (count === 1) return "سجل واحد";
-      if (count === 2) return "سجلان";
-      if (count >= 3 && count <= 10) return this.formatNumber(count) + " سجلات";
-      return this.formatNumber(count) + " سجلًا";
+      if (count === 0) return "مفيش حجوزات";
+      if (count === 1) return "حجز واحد";
+      if (count === 2) return "حجزين";
+      if (count >= 3 && count <= 10) return this.formatNumber(count) + " حجوزات";
+      return this.formatNumber(count) + " حجز";
     },
 
     overlaps: function (first, second) {
@@ -332,8 +333,8 @@
   };
 
   var TEAM_MEMBERS = [
-    { initials: "1", name: "عمر رضا", role: "قائد المشروع والهيكلة" },
-    { initials: "2", name: "عمر إسماعيل", role: "مطور واجهات أمامية" },
+    { initials: "1", name: "عمر رضا السيد سعيد", role: "بروجكت ليدر" },
+    { initials: "2", name: "عمر أحمد اسماعيل", role: "فرونت ايند" },
     { initials: "3", name: "علي", role: "مصمم واجهات وتجربة مستخدم" },
     { initials: "4", name: "علي", role: "إدارة العمليات ومنطق الملاعب" },
     { initials: "5", name: "عبد الله", role: "برمجة نظام الحجوزات والجداول" },
@@ -345,10 +346,11 @@
     /* SHARED HEADER */
     NAV: [
       { page: "home", href: "index.html", label: "الرئيسية" },
-      { page: "team", href: "team.html", label: "فريق العمل" },
-      { page: "login", href: "login.html", label: "دخول الإدارة" },
+      { page: "team", href: "team.html", label: "التيم" },
+      { page: "login", href: "login.html", label: "سجل كـ أدمن" },
       { page: "admin", href: "admin.html", label: "لوحة التحكم" }
     ],
+
     courts: [],
     bookings: [],
     bookingDialogReturnFocus: null,
@@ -565,10 +567,10 @@
 
     getDefaultCourts: function () {
       return [
-        { id: "ملعب-01", name: "الملعب الأحمر", format: "5v5", surface: "عشب صناعي احترافي", rate: 200, status: "Active" },
-        { id: "ملعب-02", name: "كامب نو", format: "5v5", surface: "عشب هجين", rate: 200, status: "Active" },
-        { id: "ملعب-03", name: "البرنابيو", format: "7v7", surface: "عشب صناعي احترافي", rate: 200, status: "Active" },
-        { id: "ملعب-04", name: "شباب الإسماعيلية", format: "11v11", surface: "نجيل طبيعي", rate: 200, status: "Maintenance" }
+        { id: "COURT-01", name: "الكابيتانو", format: "5v5", surface: "عشب صناعي احترافي", rate: 200, status: "Active" },
+        { id: "COURT-02", name: "كامب نو", format: "5v5", surface: "عشب هجين", rate: 200, status: "Active" },
+        { id: "COURT-03", name: "البرنابيو", format: "7v7", surface: "عشب صناعي احترافي", rate: 200, status: "Active" },
+        { id: "COURT-04", name: "شباب الإسماعيلية", format: "11v11", surface: "نجيل طبيعي", rate: 200, status: "Maintenance" }
       ];
     },
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="لوحة إدارة الملاعب والحجوزات.">
   <meta name="theme-color" content="#15191B">
-  <title>لوحة الإدارة — تمـاس</title>
+  <title>Admin Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/main.css">
@@ -325,17 +325,14 @@
             <div class="form-group">
               <label for="input-court-surface">نوع الأرضية *</label>
               <select id="input-court-surface" required aria-describedby="input-court-surface-error">
-                <option value="عشب صناعي احترافي">عشب صناعي احترافي</option>
-                <option value="عشب صناعي عادي">عشب صناعي عادي</option>
-                <option value="عشب هجين">عشب هجين</option>
+                <option value="نجيل صناعي">نجيل صناعي</option>
                 <option value="نجيل طبيعي">نجيل طبيعي</option>
-                <option value="Other">أخرى</option>
               </select>
               <span id="input-court-surface-error" class="field-error" aria-live="polite"></span>
             </div>
             <div class="form-group">
               <label for="court-rate">سعر الساعة (جنيه) *</label>
-              <input type="number" id="court-rate" min="1" step="1" inputmode="numeric"
+              <input type="number" id="court-rate" min="0" step="10" inputmode="numeric"
                 required aria-describedby="court-rate-error">
               <span id="court-rate-error" class="field-error" aria-live="polite"></span>
             </div>
